@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	fmt.Println("Hello, World!")
+	fmt.Println("Program started.")
 
 	runner, err := cli.NewRunner(os.Args)
 	if err != nil {
