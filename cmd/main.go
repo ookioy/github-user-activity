@@ -21,4 +21,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "run runner: %v\n", err)
 		os.Exit(1)
 	}
+
+	fmt.Println("Program successfully ended!")
 }
