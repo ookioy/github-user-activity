@@ -8,8 +8,6 @@ import (
 )
 
 func main() {
-	fmt.Println("Program started.")
-
 	runner, err := cli.NewRunner(os.Args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "initializing runner: %v\n", err)
@@ -21,6 +19,4 @@ func main() {
 		fmt.Fprintf(os.Stderr, "run runner: %v\n", err)
 		os.Exit(1)
 	}
-
-	fmt.Println("Program successfully ended!")
 }
