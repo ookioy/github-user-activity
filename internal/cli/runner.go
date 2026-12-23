@@ -94,10 +94,10 @@ func (r *Runner) Run() error {
 		case "PushEvent":
 			fmt.Printf("- Pushed to %s\n", event.Repo.Name)
 		case "CreateEvent":
-			if event.Payload.RefType != "repository" {
-				fmt.Printf("- Created %s %s in %s\n", event.Payload.RefType, event.Payload.Ref, event.Repo.Name)
+			if event.Payload.RefType == "repository" {
+				fmt.Printf("- Created %s %s\n", event.Payload.RefType, event.Repo.Name)
 			} else {
-				fmt.Printf("Created %s %s\n", event.Payload.RefType, event.Repo.Name)
+				fmt.Printf("- Created %s %s in %s\n", event.Payload.RefType, event.Payload.Ref, event.Repo.Name)
 			}
 		case "PullRequestEvent":
 			fmt.Printf("- %s pull request #%d in %s\n", capitalize(event.Payload.Action), event.Payload.Number, event.Repo.Name)
