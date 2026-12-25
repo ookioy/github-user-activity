@@ -2,49 +2,33 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/url"
 	"os"
-	"time"
 	"unicode"
+
+	"github.com/ookioy/github-user-activity/internal/github"
 )
 
-const msgHelp = "usage: github-activity <nickname>"
+const (
+	msgHelp       = "usage: github-activity <nickname>"
+	msgNoActivity = "no recent activity"
+)
 
 type Runner struct {
 	nickname string
-}
-
-type Event struct {
-	Type string `json:"type"`
-	Repo struct {
-		Name string `json:"name"`
-	} `json:"repo"`
-	CreatedAt time.Time `json:"created_at"`
-	Payload   struct {
-		Action  string `json:"action"`
-		Ref     string `json:"ref"`
-		RefType string `json:"ref_type"`
-		Forkee  struct {
-			FullName string `json:"full_name"`
-		} `json:"forkee"`
-		Number int `json:"number"`
-	} `json:"payload"`
+	client   *github.Client
 }
 
 var (
 	ErrWrongArgsNumber = errors.New("wrong number of arguments")
-	ErrUserNotFound    = errors.New("user not found")
 )
 
 func NewRunner(args []string) (*Runner, error) {
 	if len(args) != 2 {
 		return nil, ErrWrongArgsNumber
 	}
-	runner := Runner{nickname: args[1]}
+	runner := Runner{nickname: args[1], client: github.NewClient()}
 
 	return &runner, nil
 }
@@ -53,39 +37,14 @@ func Help() {
 	fmt.Fprintln(os.Stderr, msgHelp)
 }
 
-func (r *Runner) Run() error {
-	u := "https://api.github.com/users/" + url.PathEscape(r.nickname) + "/events"
-	client := &http.Client{Timeout: 10 * time.Second}
-	ctx := context.Background()
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+func (r *Runner) Run(ctx context.Context) error {
+	events, err := r.client.UserEvents(ctx, r.nickname)
 	if err != nil {
-		return fmt.Errorf("create request: %w", err)
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return fmt.Errorf("do request: %w", err)
-	}
-	defer resp.Body.Close()
-
-	switch resp.StatusCode {
-	case http.StatusOK:
-		// continue
-	case http.StatusNotFound:
-		return ErrUserNotFound
-	default:
-		return fmt.Errorf("unexpected status: %s", resp.Status)
-	}
-
-	var events []Event
-	if err = json.NewDecoder(resp.Body).Decode(&events); err != nil {
-		return fmt.Errorf("decode events: %w", err)
+		return fmt.Errorf("get user events: %w", err)
 	}
 
 	if len(events) == 0 {
-		fmt.Println("no recent activity")
+		fmt.Println(msgNoActivity)
 		return nil
 	}
 
