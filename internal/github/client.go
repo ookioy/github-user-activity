@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const defaultBaseURL = "https://api.github.com/"
+const defaultBaseURL = "https://api.github.com"
 
 var (
 	ErrUserNotFound = errors.New("user not found")
@@ -46,7 +46,7 @@ func NewClient() *Client {
 }
 
 func (c *Client) UserEvents(ctx context.Context, username string) ([]Event, error) {
-	u := c.baseURL + "users/" + url.PathEscape(username) + "/events"
+	u := c.baseURL + "/users/" + url.PathEscape(username) + "/events"
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
