@@ -48,26 +48,43 @@ func (r *Runner) Run(ctx context.Context) error {
 		return nil
 	}
 
+	counts := make(map[string]int)
+	var order []string
 	for _, event := range events {
-		switch event.Type {
-		case "PushEvent":
-			fmt.Printf("- Pushed to %s\n", event.Repo.Name)
-		case "CreateEvent":
-			if event.Payload.RefType == "repository" {
-				fmt.Printf("- Created %s %s\n", event.Payload.RefType, event.Repo.Name)
-			} else {
-				fmt.Printf("- Created %s %s in %s\n", event.Payload.RefType, event.Payload.Ref, event.Repo.Name)
-			}
-		case "PullRequestEvent":
-			fmt.Printf("- %s pull request #%d in %s\n", capitalize(event.Payload.Action), event.Payload.Number, event.Repo.Name)
-		case "ForkEvent":
-			fmt.Printf("- Forked %s\n", event.Payload.Forkee.FullName)
-		default:
-			fmt.Printf("- %s in %s\n", event.Type, event.Repo.Name)
+		text := describe(event)
+		if counts[text] == 0 {
+			order = append(order, text)
+		}
+		counts[text]++
+	}
+	for _, text := range order {
+		if counts[text] == 1 {
+			fmt.Printf("- %s\n", text)
+		} else {
+			fmt.Printf("- %s (%d times)\n", text, counts[text])
 		}
 	}
 
 	return nil
+}
+
+func describe(event github.Event) string {
+	switch event.Type {
+	case "PushEvent":
+		return fmt.Sprintf("Pushed to %s", event.Repo.Name)
+	case "CreateEvent":
+		if event.Payload.RefType == "repository" {
+			return fmt.Sprintf("Created %s %s", event.Payload.RefType, event.Repo.Name)
+		} else {
+			return fmt.Sprintf("Created %s %s in %s", event.Payload.RefType, event.Payload.Ref, event.Repo.Name)
+		}
+	case "PullRequestEvent":
+		return fmt.Sprintf("%s pull request #%d in %s", capitalize(event.Payload.Action), event.Payload.Number, event.Repo.Name)
+	case "ForkEvent":
+		return fmt.Sprintf("Forked %s", event.Payload.Forkee.FullName)
+	default:
+		return fmt.Sprintf("%s in %s", event.Type, event.Repo.Name)
+	}
 }
 
 func capitalize(s string) string {
