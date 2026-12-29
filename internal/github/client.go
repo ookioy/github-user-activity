@@ -16,21 +16,27 @@ var (
 	ErrUserNotFound = errors.New("user not found")
 )
 
+type Repo struct {
+	Name string `json:"name"`
+}
+
+type Payload struct {
+	Action  string `json:"action"`
+	Ref     string `json:"ref"`
+	RefType string `json:"ref_type"`
+	Forkee  Forkee `json:"forkee"`
+	Number  int    `json:"number"`
+}
+
+type Forkee struct {
+	FullName string `json:"full_name"`
+}
+
 type Event struct {
-	Type string `json:"type"`
-	Repo struct {
-		Name string `json:"name"`
-	} `json:"repo"`
+	Type      string    `json:"type"`
+	Repo      Repo      `json:"repo"`
 	CreatedAt time.Time `json:"created_at"`
-	Payload   struct {
-		Action  string `json:"action"`
-		Ref     string `json:"ref"`
-		RefType string `json:"ref_type"`
-		Forkee  struct {
-			FullName string `json:"full_name"`
-		} `json:"forkee"`
-		Number int `json:"number"`
-	} `json:"payload"`
+	Payload   Payload   `json:"payload"`
 }
 
 type Client struct {
